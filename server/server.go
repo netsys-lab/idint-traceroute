@@ -189,10 +189,10 @@ func (s *Server) setSourceMetadata(instr [4]uint8, meta *snet.IntMetadata) {
 			meta.SetDataUint32(i, 1000) // 1 Gbit/s
 		case idint.InEgressPortSpeed:
 			meta.SetDataUint32(i, 1000) // 1 Gbit/s
-		case idint.InGpsLat:
-			meta.SetDataUint32(i, math.Float32bits(52.138965))
-		case idint.InGpsLong:
-			meta.SetDataUint32(i, math.Float32bits(11.646005))
+		case idint.InGeoLat:
+			meta.SetDataUint32(i, math.Float32bits(52.13875))
+		case idint.InGeoLon:
+			meta.SetDataUint32(i, math.Float32bits(11.6453))
 		case idint.InUptime:
 			meta.SetDataUint32(i, uint32(time.Since(s.metrics.startTime).Seconds()))
 		case idint.InAsn:

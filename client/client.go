@@ -18,6 +18,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/binary"
 	"fmt"
 	"math"
 	"net"
@@ -37,6 +38,7 @@ import (
 	scion "github.com/scionproto/scion/pkg/slayers/path/scion"
 	"github.com/scionproto/scion/pkg/snet"
 	spath "github.com/scionproto/scion/pkg/snet/path"
+	br_control "github.com/scionproto/scion/router/control"
 )
 
 type DerivedMetric interface {
@@ -553,6 +555,23 @@ func fmtMetaValue(instr uint8, value uint64) string {
 		return fmt.Sprintf("%13.2f%%", (100.0/65535)*float64(value))
 	}
 	switch instr {
+	case idint.InAsn:
+		return fmt.Sprintf("%14v", addr.AS(value))
+
+	case idint.InBrLinkType:
+		switch br_control.BRLinkType(value) {
+		case br_control.BRLinkTypeUnspec:
+			return fmt.Sprintf("%14v", "unspec")
+		case br_control.BRLinkTypeDirect:
+			return fmt.Sprintf("%14v", "direct")
+		case br_control.BRLinkTypeMultihop:
+			return fmt.Sprintf("%14v", "multihop")
+		case br_control.BRLinkTypeOpennet:
+			return fmt.Sprintf("%14v", "opennet")
+		default:
+			return fmt.Sprintf("%14v", "invalid")
+		}
+
 	case idint.InRttNextBr:
 		fallthrough
 	case idint.InRttPrevBr:
@@ -568,8 +587,48 @@ func fmtMetaValue(instr uint8, value uint64) string {
 	case idint.InEgressLinkTx:
 		return fmt.Sprintf("%13.2f%%", 100.0*float64(value)/float64(^uint32(0)))
 
-	case idint.InAsn:
-		return fmt.Sprintf("%14v", addr.AS(value))
+	case idint.InIngressPortSpeed:
+		fallthrough
+	case idint.InEgressPortSpeed:
+		return fmt.Sprintf("%9v Mbps", value)
+
+	case idint.InTotalPower:
+		return fmt.Sprintf("%12v W", value)
+	case idint.InEnergyMix:
+		var b [2]byte
+		binary.BigEndian.PutUint16(b[:], uint16(value))
+		r := math.Round((100 / 255.0) * float64(b[0]))
+		n := math.Round((100 / 255.0) * float64(b[1]))
+		return fmt.Sprintf("%14v", fmt.Sprintf("r%d:n%d:f%d", int(r), int(n), int(100-r-n)))
+	case idint.InFwdEnergy:
+		if value == math.MaxUint32 {
+			return fmt.Sprintf("%14v", "max J")
+		}
+		return fmt.Sprintf("%12.3e J", 1e-9*float64(value))
+	case idint.InCo2Emission:
+		if value == math.MaxUint32 {
+			return fmt.Sprintf("%14v", "max g")
+		}
+		return fmt.Sprintf("%12.3e g", 1e-12*float64(value))
+
+	case idint.InNodeIpv4Addr:
+		var b [4]byte
+		binary.BigEndian.PutUint32(b[:], uint32(value))
+		return fmt.Sprintf("%14v", netip.AddrFrom4(b))
+
+	case idint.InNodeIpv6AddrH:
+		var b [16]byte
+		binary.BigEndian.PutUint64(b[:8], value)
+		return fmt.Sprintf("%14v", netip.AddrFrom16(b))
+	case idint.InNodeIpv6AddrL:
+		var b [16]byte
+		binary.BigEndian.PutUint64(b[8:], value)
+		return fmt.Sprintf("%14v", netip.AddrFrom16(b))
+
+	case idint.InGeoLat:
+		fallthrough
+	case idint.InGeoLon:
+		return fmt.Sprintf("%14.3f", math.Float32frombits(uint32(value)))
 
 	default:
 		return fmt.Sprintf("%14v", value)

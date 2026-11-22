@@ -1,9 +1,9 @@
 ID-INT Debug/Traceroute Tool
 ============================
 
-This tool sends an empty UDP packet with an ID-INT header from a client to a server. The server
-responds with a UDP packet containing a fresh ID-INT header and the original ID-INT header from the
-client as payload.
+As client, this tool sends an empty UDP packet with an ID-INT header. As server, it responds to a
+client's request with a UDP packet containing a fresh ID-INT header and the original ID-INT request
+from the client as payload.
 
 Use with this [fork of SCION](https://github.com/lschulz/scion/tree/idint2026).
 
@@ -22,12 +22,12 @@ and the client in another
   -nid -inst0 RTT_NEXT_BR --inst1 EGRESS_LINK_TX -inst2 INGRESS_TSTAMP -inst3 INST_QUEUE_LEN
 ```
 
-If idint-traceroute can't key keys, make sure the `local` address in the command above matches
+If idint-traceroute can't get keys, make sure the `local` address in the command above matches
 the address the SCION daemon (which idint-traceroute uses) responsible for the AS you want to run
 id-int-traceroute in.
 
-If the border routes can't get level 1 keys, make sure their IPs are allows for `idint` keys in the
-`drkey.delegation` section of the control service configuration.
+If the border routers can't get level 1 keys, make sure their internal IPs are in the `idint` list
+of the `drkey.delegation` section in the control services's configuration file.
 
 To select the path and run continuously use the `-i` (interactive) switch. Also see
 `./idint-traceroute -h`.
