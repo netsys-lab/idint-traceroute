@@ -582,9 +582,13 @@ func fmtMetaValue(instr uint8, value uint64) string {
 	case idint.InEgressTstamp:
 		return fmt.Sprintf("%14x", value)
 
+	case idint.InIngressLinkTx:
+		fallthrough
 	case idint.InIngressLinkRx:
 		fallthrough
 	case idint.InEgressLinkTx:
+		fallthrough
+	case idint.InEgressLinkRx:
 		return fmt.Sprintf("%13.2f%%", 100.0*float64(value)/float64(^uint32(0)))
 
 	case idint.InIngressPortSpeed:

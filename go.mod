@@ -2,14 +2,14 @@ module github.com/lschulz/idint-traceroute
 
 go 1.26.4
 
-require github.com/scionproto/scion v0.11.0
+require github.com/scionproto/scion v0.15.2
 
 require (
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/dchest/cmac v1.0.0 // indirect
-	github.com/gopacket/gopacket v1.6.1 // indirect
+	github.com/gopacket/gopacket v1.7.2 // indirect
 	github.com/grpc-ecosystem/go-grpc-middleware v1.4.0 // indirect
 	github.com/grpc-ecosystem/go-grpc-prometheus v1.2.0 // indirect
 	github.com/grpc-ecosystem/grpc-opentracing v0.0.0-20180507213350-8e809c8a8645 // indirect
@@ -45,4 +45,4 @@ require (
 	zgo.at/zcache/v2 v2.1.0 // indirect
 )
 
-replace github.com/scionproto/scion => github.com/lschulz/scion v0.11.1-0.20261122222505-5af47f40af34
+replace github.com/scionproto/scion => github.com/lschulz/scion v0.11.1-0.20261128194053-201a77216ed0
